@@ -23,11 +23,15 @@ public partial class JanelaPrincipal : Window
     private readonly ControladorApp _controlador;
     private readonly IMensagens _mensagens;
     private readonly IFolderService _pastas;
+    private readonly IHistoryService _historico;
+    private readonly AcoesArquivo _acoes;
 
     public JanelaPrincipal(RegistroModulos modulos, ISettingsService configuracoes, ControladorApp controlador,
-                           ServicoTema tema, IMensagens mensagens, IFolderService pastas)
+                           ServicoTema tema, IMensagens mensagens, IFolderService pastas, IHistoryService historico, AcoesArquivo acoes)
     {
         _pastas = pastas;
+        _historico = historico;
+        _acoes = acoes;
         _modulos = modulos;
         _configuracoes = configuracoes;
         _controlador = controlador;
@@ -37,7 +41,21 @@ public partial class JanelaPrincipal : Window
 
         Atualizar();
         _configuracoes.Alterado += AoMudarConfiguracoes;
-        Closed += (_, _) => _configuracoes.Alterado -= AoMudarConfiguracoes;
+        _historico.Mudou += AoMudarConfiguracoes;
+        Closed += (_, _) =>
+        {
+            _configuracoes.Alterado -= AoMudarConfiguracoes;
+            _historico.Mudou -= AoMudarConfiguracoes;
+        };
+        DragOver += (_, e) =>
+        {
+            e.Effects = AcoesArquivo.AceitaArrasto(e.Data) ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        };
+        Drop += (_, e) =>
+        {
+            if (AcoesArquivo.AceitaArrasto(e.Data)) _acoes.ReceberArrasto(e.Data);
+        };
     }
 
     private void AoMudarConfiguracoes(object? sender, EventArgs e) => Dispatcher.BeginInvoke(Atualizar);
@@ -51,9 +69,45 @@ public partial class JanelaPrincipal : Window
             .ToList();
         TextoPasta.Text = PastaAtual();
         TextoPasta.ToolTip = TextoPasta.Text;
+
+        // Só carrega miniaturas com a janela visível (economiza memória parado na bandeja).
+        var ultimos = _historico.Itens.Where(_historico.ArquivoExiste).Take(4)
+            .Select(i => new ItemUltimo(i.Caminho, $"Reabrir {i.Nome}", CarregarMiniatura(_historico.CaminhoMiniatura(i))))
+            .ToList();
+        ListaUltimos.ItemsSource = ultimos;
+        TextoUltimos.Visibility = ultimos.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private string PastaAtual() => _pastas.PastaInicial();
+
+    public sealed record ItemUltimo(string Caminho, string NomeAcessivel, System.Windows.Media.Imaging.BitmapSource? Miniatura);
+
+    private static System.Windows.Media.Imaging.BitmapSource? CarregarMiniatura(string caminho)
+    {
+        if (caminho.Length == 0 || !File.Exists(caminho)) return null;
+        try
+        {
+            var b = new System.Windows.Media.Imaging.BitmapImage();
+            b.BeginInit();
+            b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            b.UriSource = new Uri(caminho);
+            b.DecodePixelHeight = 120;
+            b.EndInit();
+            b.Freeze();
+            return b;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or FileFormatException)
+        {
+            return null;
+        }
+    }
+
+    private void AoReabrirUltimo(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string caminho }) _acoes.AbrirNoEditor(caminho);
+    }
+
+    private void AoAbrirHistorico(object sender, RoutedEventArgs e) => _controlador.AbrirHistorico();
 
     private async void AoClicarAcao(object sender, RoutedEventArgs e)
     {

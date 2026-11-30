@@ -4,7 +4,7 @@
         Title="Prints" Width="420" SizeToContent="Height" MinWidth="360"
         ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
         Style="{StaticResource JanelaPadrao}"
-        Icon="/Prints;component/Recursos/prints.ico">
+        Icon="/Prints;component/Recursos/prints.ico" AllowDrop="True">
     <StackPanel Margin="16">
         <TextBlock Text="O que você quer capturar?" Style="{StaticResource Titulo}" />
 
@@ -41,8 +41,26 @@
             <TextBlock x:Name="TextoPasta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
 
-        <TextBlock Text="Últimos prints" Style="{StaticResource TextoSecundario}" Margin="0,14,0,2" />
-        <TextBlock x:Name="TextoUltimos" Text="Nenhum print ainda." Style="{StaticResource TextoSecundario}" FontSize="13" />
+        <DockPanel Margin="0,14,0,4">
+            <Button DockPanel.Dock="Right" Content="_Histórico" Click="AoAbrirHistorico" Padding="10,2" MinHeight="26"
+                    AutomationProperties.Name="Abrir o histórico de prints" />
+            <TextBlock Text="Últimos prints" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock x:Name="TextoUltimos" Text="Nenhum print ainda. Você também pode arrastar uma imagem para cá para editar."
+                   Style="{StaticResource TextoSecundario}" FontSize="13" TextWrapping="Wrap" />
+        <ItemsControl x:Name="ListaUltimos" Focusable="False" AutomationProperties.Name="Últimos prints">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Margin="0,0,6,0" Padding="2" Height="64" Click="AoReabrirUltimo" Tag="{Binding Caminho}"
+                            ToolTip="{Binding Caminho}" AutomationProperties.Name="{Binding NomeAcessivel}">
+                        <Image Source="{Binding Miniatura}" Stretch="Uniform" />
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
 
         <DockPanel Margin="0,16,0,0" LastChildFill="False">
             <Button DockPanel.Dock="Left" Click="AoAbrirConfiguracoes" AutomationProperties.Name="Configurações">

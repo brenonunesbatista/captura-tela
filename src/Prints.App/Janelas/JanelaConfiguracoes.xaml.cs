@@ -21,6 +21,7 @@ public partial class JanelaConfiguracoes : Window
     private readonly RegistroModulos _modulos;
     private readonly ServicoAtalhos _atalhos;
     /// <summary>Atalho editado por ação; texto vazio = desligado.</summary>
+    private readonly List<PastaFavorita> _favoritas = [];
     private readonly Dictionary<string, string> _atalhosEditados = new(StringComparer.OrdinalIgnoreCase);
 
     public JanelaConfiguracoes(ISettingsService configuracoes, ServicoInicioComWindows inicio, RegistroModulos modulos,
@@ -190,9 +191,69 @@ public partial class JanelaConfiguracoes : Window
         AvisarSemBorrao.IsChecked = c.AvisarSemBorrao;
         HistoricoCopiados.IsChecked = c.HistoricoIncluiCopiados;
 
+        _favoritas.Clear();
+        _favoritas.AddRange(c.Favoritas.Select(f => new PastaFavorita { Apelido = f.Apelido, Caminho = f.Caminho }));
+        MostrarFavoritas();
+
         Atraso.SelectedItem = Atraso.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == c.AtrasoSegundos.ToString())
                               ?? Atraso.Items[0];
         IncluirCursor.IsChecked = c.IncluirCursor;
+    }
+
+    // ----- Favoritas -----
+
+    private void MostrarFavoritas(int selecionar = -1)
+    {
+        ListaFavoritas.Items.Clear();
+        for (var i = 0; i < _favoritas.Count; i++)
+        {
+            var f = _favoritas[i];
+            var atalho = i < 9 ? $"Alt+{i + 1}   " : "";
+            ListaFavoritas.Items.Add(new ListBoxItem { Content = $"{atalho}{f.Apelido}  —  {f.Caminho}", ToolTip = f.Caminho });
+        }
+        if (selecionar >= 0 && selecionar < _favoritas.Count) ListaFavoritas.SelectedIndex = selecionar;
+    }
+
+    private void AoAdicionarFavorita(object sender, RoutedEventArgs e)
+    {
+        var dialogo = new OpenFolderDialog { Title = "Escolha a pasta favorita" };
+        if (dialogo.ShowDialog(this) != true) return;
+        var pasta = dialogo.FolderName;
+        if (_favoritas.Any(f => string.Equals(f.Caminho, pasta, StringComparison.OrdinalIgnoreCase))) return;
+        var apelido = new JanelaRenomear("Pasta favorita", "_Apelido (ex.: Chamados, Cliente X)", Path.GetFileName(pasta.TrimEnd('\\')) ?? pasta) { Owner = this };
+        if (apelido.ShowDialog() != true) return;
+        _favoritas.Add(new PastaFavorita { Caminho = pasta, Apelido = apelido.Valor.Length > 0 ? apelido.Valor : pasta });
+        MostrarFavoritas(_favoritas.Count - 1);
+    }
+
+    private void AoApelidoFavorita(object sender, RoutedEventArgs e)
+    {
+        var i = ListaFavoritas.SelectedIndex;
+        if (i < 0) return;
+        var dialogo = new JanelaRenomear("Pasta favorita", "_Apelido", _favoritas[i].Apelido) { Owner = this };
+        if (dialogo.ShowDialog() != true || dialogo.Valor.Length == 0) return;
+        _favoritas[i].Apelido = dialogo.Valor;
+        MostrarFavoritas(i);
+    }
+
+    private void AoRemoverFavorita(object sender, RoutedEventArgs e)
+    {
+        var i = ListaFavoritas.SelectedIndex;
+        if (i < 0) return;
+        _favoritas.RemoveAt(i);
+        MostrarFavoritas(Math.Min(i, _favoritas.Count - 1));
+    }
+
+    private void AoSubirFavorita(object sender, RoutedEventArgs e) => MoverFavorita(-1);
+    private void AoDescerFavorita(object sender, RoutedEventArgs e) => MoverFavorita(1);
+
+    private void MoverFavorita(int delta)
+    {
+        var i = ListaFavoritas.SelectedIndex;
+        var destino = i + delta;
+        if (i < 0 || destino < 0 || destino >= _favoritas.Count) return;
+        (_favoritas[i], _favoritas[destino]) = (_favoritas[destino], _favoritas[i]);
+        MostrarFavoritas(destino);
     }
 
     private void AoEscolherPasta(object sender, RoutedEventArgs e)
@@ -227,6 +288,7 @@ public partial class JanelaConfiguracoes : Window
 
         c.AtrasoSegundos = Atraso.SelectedItem is ComboBoxItem { Tag: string s } && int.TryParse(s, out var seg) ? seg : 3;
         c.IncluirCursor = IncluirCursor.IsChecked == true;
+        c.Favoritas = _favoritas.Select(f => new PastaFavorita { Apelido = f.Apelido, Caminho = f.Caminho }).ToList();
 
         if (AtalhosParaSalvar() is not { } atalhos) return;
         c.Atalhos = atalhos;

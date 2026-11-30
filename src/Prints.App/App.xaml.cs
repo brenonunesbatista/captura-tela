@@ -62,6 +62,10 @@ public partial class App : Application
             .AddSingleton<ISaveService, ServicoSalvar>()
             .AddSingleton<IClipboardService, ServicoAreaTransferencia>()
             .AddSingleton<IEditorService, ServicoEditor>()
+            .AddSingleton<IHistoryService, ServicoHistorico>()
+            .AddSingleton<AcoesArquivo>()
+            .AddSingleton<IAcoesArquivo>(s => s.GetRequiredService<AcoesArquivo>())
+            .AddSingleton<INotificacaoService, ServicoNotificacao>()
             .AddSingleton<ServicoAtalhos>()
             .AddSingleton<IHotkeyService>(s => s.GetRequiredService<ServicoAtalhos>())
             .AddSingleton<ServicoInicioComWindows>()
@@ -69,7 +73,8 @@ public partial class App : Application
             .AddSingleton<ServicoBandeja>()
             .AddSingleton<ITrayService>(s => s.GetRequiredService<ServicoBandeja>())
             .AddTransient<JanelaPrincipal>()
-            .AddTransient<JanelaConfiguracoes>();
+            .AddTransient<JanelaConfiguracoes>()
+            .AddTransient<JanelaHistorico>();
 
         var modulos = CriarModulos().ToList();
         foreach (var modulo in modulos)

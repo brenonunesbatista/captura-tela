@@ -59,6 +59,21 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="Pastas _favoritas">
+                <DockPanel Margin="12">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,0,0,8"
+                               Text="As favoritas aparecem primeiro no seletor de pasta do editor. As nove primeiras têm atalho: Alt+1 a Alt+9." />
+                    <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                        <Button Content="_Adicionar..." Click="AoAdicionarFavorita" Margin="0,0,0,6" />
+                        <Button Content="A_pelido..." Click="AoApelidoFavorita" Margin="0,0,0,6" />
+                        <Button Content="_Remover" Click="AoRemoverFavorita" Margin="0,0,0,6" />
+                        <Button Content="S_ubir" Click="AoSubirFavorita" Margin="0,0,0,6" />
+                        <Button Content="_Descer" Click="AoDescerFavorita" />
+                    </StackPanel>
+                    <ListBox x:Name="ListaFavoritas" AutomationProperties.Name="Pastas favoritas" />
+                </DockPanel>
+            </TabItem>
+
             <TabItem Header="Sal_var">
                 <StackPanel Margin="12">
                     <Label Content="_Formato" Target="{Binding ElementName=Formato}" />

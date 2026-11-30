@@ -59,6 +59,9 @@ public sealed class ServicoBandeja : ITrayService, IDisposable
         var abrir = new Forms.ToolStripMenuItem("Abrir o Prints") { Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold) };
         abrir.Click += (_, _) => _controlador.MostrarJanelaPrincipal();
         menu.Items.Add(abrir);
+        var historico = new Forms.ToolStripMenuItem("Histórico");
+        historico.Click += (_, _) => _controlador.AbrirHistorico();
+        menu.Items.Add(historico);
         var configurar = new Forms.ToolStripMenuItem("Configurações");
         configurar.Click += (_, _) => _controlador.AbrirConfiguracoes();
         menu.Items.Add(configurar);

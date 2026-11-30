@@ -11,6 +11,17 @@ public sealed class ControladorApp(IServiceProvider servicos, ILog log, IMensage
 {
     private JanelaPrincipal? _principal;
     private JanelaConfiguracoes? _configuracoes;
+    private JanelaHistorico? _historico;
+
+    public void AbrirHistorico()
+    {
+        if (_historico is null)
+        {
+            _historico = servicos.GetRequiredService<JanelaHistorico>();
+            _historico.Closed += (_, _) => _historico = null;
+        }
+        Trazer(_historico);
+    }
 
     public void MostrarJanelaPrincipal()
     {
