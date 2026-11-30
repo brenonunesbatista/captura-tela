@@ -90,6 +90,8 @@ public partial class App : Application
         var bandeja = _servicos.GetRequiredService<ServicoBandeja>();
         AvisarAtalhosEmConflito(_servicos.GetRequiredService<ServicoAtalhos>().RegistrarTodos(), registro, bandeja);
 
+        RegistrarMedicoes(log);
+
         var configuracoes = _servicos.GetRequiredService<ISettingsService>().Atual;
         var pelaInicializacaoDoWindows = e.Args.Contains(ServicoInicioComWindows.ArgumentoBandeja, StringComparer.OrdinalIgnoreCase);
         if (!(pelaInicializacaoDoWindows && configuracoes.IniciarMinimizado))
@@ -103,6 +105,24 @@ public partial class App : Application
         var nomes = registro.TodasAsAcoes().ToDictionary(a => a.Id, a => a.Texto, StringComparer.OrdinalIgnoreCase);
         var lista = string.Join(", ", falhas.Select(f => $"{f.Atalho.ParaExibicao()} ({nomes.GetValueOrDefault(f.AcaoId, f.AcaoId)})"));
         bandeja.Notificar("Atalho em uso por outro programa", $"{lista}. Troque em Configurações > Atalhos.");
+    }
+
+    /// <summary>Tempo de abertura e memória (sem dados pessoais), para o relatório de desempenho.</summary>
+    public static TimeSpan TempoDeAbertura { get; private set; }
+
+    private void RegistrarMedicoes(ILog log)
+    {
+        using var processo = System.Diagnostics.Process.GetCurrentProcess();
+        TempoDeAbertura = DateTime.Now - processo.StartTime;
+        log.Info($"Pronto em {TempoDeAbertura.TotalMilliseconds:0} ms.");
+        // Memória em repouso: medida alguns segundos depois, com o app parado na bandeja.
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            log.Info($"Memória após 20 s: {Diagnostico.Resumo()}");
+        };
+        timer.Start();
     }
 
     private void MostrarJanelaPrincipal() => _servicos?.GetRequiredService<ControladorApp>().MostrarJanelaPrincipal();
