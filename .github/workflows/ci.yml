@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    name: Compilar e testar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar
+        run: dotnet restore Prints.sln
+
+      - name: Compilar
+        run: dotnet build Prints.sln -c Release --no-restore
+
+      - name: Testar
+        run: dotnet test Prints.sln -c Release --no-build --logger "trx;LogFileName=resultados.trx"
+
+      - name: Guardar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-testes
+          path: '**/TestResults/*.trx'
+          if-no-files-found: ignore
+
+  publicar:
+    name: Publicar release
+    needs: compilar
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Gerar o .exe (self-contained, arquivo único)
+        shell: pwsh
+        run: |
+          $versao = '${{ github.ref_name }}'.TrimStart('v')
+          dotnet publish src/Prints.App/Prints.App.csproj -c Release -r win-x64 --self-contained `
+            -p:PublishSingleFile=true -p:Version=$versao -o publicar
+
+      - name: Montar o .zip portátil
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portatil | Out-Null
+          Copy-Item publicar/Prints.exe portatil/
+          Compress-Archive -Path portatil/* -DestinationPath "Prints-${{ github.ref_name }}-portatil.zip"
+
+      - name: Criar o release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create '${{ github.ref_name }}' publicar/Prints.exe "Prints-${{ github.ref_name }}-portatil.zip" `
+            --title "Prints ${{ github.ref_name }}" --generate-notes
