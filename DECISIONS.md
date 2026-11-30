@@ -40,3 +40,9 @@ Uma janela sem borda por monitor, posicionada com `SetWindowPos` em pixels físi
 
 ## 2026-11-30 — Captura com atraso
 Contagem regressiva num quadradinho no canto que não pega o foco (menus e dicas continuam abertos) e some antes da captura; depois a tela é congelada e o overlay abre normalmente. "Repetir a última área" captura direto, sem overlay, e a área fica em `settings.json`.
+
+## 2026-11-30 — Editor e exportação
+Marcações são registros imutáveis em `Prints.Core` (desfazer/refazer por instantâneos, ilimitado). A exportação tem duas etapas: o Core aplica mosaico e depois tarja direto nos pixels de uma cópia da original e recorta; o WPF desenha as marcações vetoriais por cima, na ordem destaque → caixa/elipse/linha → seta → passos → texto. A tela do editor usa o mesmo caminho, então o que se vê é o que sai. A imagem original sem borrão só existe em memória enquanto o editor está aberto. Mosaico: bloco = máx(6 px, lado menor ÷ 5), média dos pixels originais, sobra menor que meio bloco juntada ao vizinho (nenhuma faixa fina escapa). O aviso "Revise se há dados pessoais" aparece uma vez por print, ao salvar ou copiar sem borrão/tarja, e pode ser desligado na própria caixa ou em Configurações.
+
+## 2026-11-30 — Cores e ícones da barra
+Paleta favorita (vermelho, amarelo, verde, azul, preto, branco, laranja) e até 6 cores recentes escolhidas em "…" (seletor de cores do Windows), gravadas em `settings.json`. Os ícones da barra são símbolos Unicode (Segoe UI Symbol), que existem no Windows 10 e 11 sem depender da fonte de ícones.

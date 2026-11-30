@@ -2,7 +2,7 @@
 
 Ferramenta de captura de tela para Windows: tira print de qualquer área, janela ou tela, marca, dá nome e salva na pasta certa em poucos segundos. Uso interno, sem rede, sem telemetria.
 
-> Em construção. Pronto até agora: fases **A** (bandeja, janela principal, configurações, instância única, CI) , **B** (tela inteira e janela ativa, atalhos globais, nomes e pastas, salvar e copiar) e **C** (seleção de área em vários monitores, captura com atraso, repetir área). O guia completo de uso e o roteiro de teste manual entram na fase F.
+> Em construção. Pronto até agora: fases **A** (bandeja, janela principal, configurações, instância única, CI), **B** (tela inteira e janela ativa, atalhos globais, nomes e pastas, salvar e copiar) **C** (seleção de área em vários monitores, captura com atraso, repetir área) e **D** (editor com marcações, borrão e tarja). O guia completo de uso e o roteiro de teste manual entram na fase F.
 
 ## Atalhos padrão
 
@@ -13,7 +13,11 @@ Ferramenta de captura de tela para Windows: tira print de qualquer área, janela
 | Ctrl+Shift+3 | Capturar a tela inteira (monitor onde está o mouse) |
 | Ctrl+Shift+4 | Repetir a última área |
 
-Troque em Configurações > Atalhos. No editor: Enter ou Ctrl+S salva, Ctrl+Shift+S salva e copia, Ctrl+C copia a imagem, Alt+1..9 escolhe uma pasta favorita, Esc descarta.
+Troque em Configurações > Atalhos.
+
+Ferramentas do editor (com o foco na imagem): **B** borrar (mosaico), **X** tarja, **S** seta, **C** caixa, **E** elipse, **L** linha, **T** texto, **N** numeração de passos, **H** marca-texto, **R** recortar, **V** selecionar e mover. Ctrl+Z/Ctrl+Y desfazem e refazem; Delete apaga a marcação selecionada; setas movem 1 px (Shift: 10 px); Ctrl+roda, Ctrl+0 e Ctrl+1 controlam o zoom; barra de espaço + arrastar rola a imagem. Shift ao desenhar: linhas a 45° e áreas quadradas.
+
+No editor também: Enter ou Ctrl+S salva, Ctrl+Shift+S salva e copia, Ctrl+C copia a imagem, Alt+1..9 escolhe uma pasta favorita, Esc descarta.
 
 ## Compilar
 
