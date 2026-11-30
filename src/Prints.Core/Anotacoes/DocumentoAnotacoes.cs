@@ -93,7 +93,10 @@ public sealed class DocumentoAnotacoes
     /// Primeira etapa da exportação: cópia da original com mosaicos e depois tarjas aplicados nos
     /// pixels, já recortada. As demais marcações são desenhadas por cima pela interface.
     /// </summary>
-    public ImagemBgra RenderizarPixels()
+    public ImagemBgra RenderizarPixels() => RenderizarPixels(aplicarRecorte: true);
+
+    /// <param name="aplicarRecorte">Falso para ver a imagem inteira (usado enquanto a ferramenta de recorte está ativa).</param>
+    public ImagemBgra RenderizarPixels(bool aplicarRecorte)
     {
         var copia = Original.Clonar();
         foreach (var a in OrdemDeDesenho(Anotacoes))
@@ -104,7 +107,7 @@ public sealed class DocumentoAnotacoes
                 case Tarja t: Pixels.AplicarTarja(copia, t.Area.ParaPixels(), t.Cor); break;
             }
         }
-        return Recorte is { } r ? copia.Recortar(r) : copia;
+        return aplicarRecorte && Recorte is { } r ? copia.Recortar(r) : copia;
     }
 
     /// <summary>Marcações desenhadas por cima dos pixels, já na ordem certa.</summary>

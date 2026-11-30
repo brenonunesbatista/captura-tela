@@ -36,6 +36,7 @@ public sealed class Configuracoes
 {
     public const string PadraoNomeInicial = "print_{data}_{hora}";
     public const int MaximoRecentes = 10;
+    public const int MaximoCoresRecentes = 6;
 
     public int Versao { get; set; } = 1;
 
@@ -62,6 +63,13 @@ public sealed class Configuracoes
     public int QualidadeJpg { get; set; } = 90;
     public bool EnterFechaEditor { get; set; } = true;
     public bool AvisarSemBorrao { get; set; } = true;
+
+    // Editor
+    public List<string> CoresFavoritas { get; set; } = ["#FFE51C23", "#FFFFD600", "#FF2E7D32", "#FF1565C0", "#FF000000", "#FFFFFFFF", "#FFFF6D00"];
+    public List<string> CoresRecentes { get; set; } = [];
+    public string CorAtual { get; set; } = "#FFE51C23";
+    public double Espessura { get; set; } = 4;
+    public double TamanhoFonte { get; set; } = 24;
 
     // Captura
     public int AtrasoSegundos { get; set; } = 3;
@@ -103,6 +111,11 @@ public sealed class Configuracoes
             .ToList();
 
         Atalhos = new Dictionary<string, string>(Atalhos ?? new(), StringComparer.OrdinalIgnoreCase);
+        CoresFavoritas = (CoresFavoritas ?? []).Where(c => Anotacoes.Cor.TentarLer(c, out _)).Distinct(StringComparer.OrdinalIgnoreCase).Take(16).ToList();
+        CoresRecentes = (CoresRecentes ?? []).Where(c => Anotacoes.Cor.TentarLer(c, out _)).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaximoCoresRecentes).ToList();
+        if (!Anotacoes.Cor.TentarLer(CorAtual, out _)) CorAtual = "#FFE51C23";
+        Espessura = Math.Clamp(Espessura, 1, 40);
+        TamanhoFonte = Math.Clamp(TamanhoFonte, 8, 144);
         if (UltimaArea is { Largura: <= 0 } or { Altura: <= 0 }) UltimaArea = null;
     }
 

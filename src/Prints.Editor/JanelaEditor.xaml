@@ -4,7 +4,122 @@
         Title="Prints - editor" Width="1000" Height="700" MinWidth="640" MinHeight="400"
         WindowStartupLocation="CenterScreen"
         Style="{StaticResource JanelaPadrao}">
+    <Window.Resources>
+        <Style x:Key="BotaoFerramenta" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="Ferramentas" />
+            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource VisualFoco}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Caixa" CornerRadius="4" Background="Transparent" BorderThickness="1"
+                                BorderBrush="Transparent" Padding="8,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{DynamicResource FundoCartaoHover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{DynamicResource FundoCartaoPressionado}" />
+                                <Setter TargetName="Caixa" Property="BorderBrush" Value="{DynamicResource Destaque}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Borrar e Tarja ficam em destaque: proteção de dados vem primeiro. -->
+        <Style x:Key="BotaoProtecao" TargetType="RadioButton" BasedOn="{StaticResource BotaoFerramenta}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Caixa" CornerRadius="4" Background="{DynamicResource FundoCartao}" BorderThickness="2"
+                                BorderBrush="{DynamicResource Destaque}" Padding="10,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{DynamicResource FundoCartaoHover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{DynamicResource Destaque}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextoSobreDestaque}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BotaoIcone" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style x:Key="Separador" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="6,0" />
+            <Setter Property="Background" Value="{DynamicResource Borda}" />
+        </Style>
+    </Window.Resources>
     <DockPanel>
+        <!-- Barra de ferramentas -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Borda}"
+                BorderThickness="0,0,0,1" Padding="8,6">
+            <WrapPanel x:Name="BarraFerramentas" Orientation="Horizontal" KeyboardNavigation.TabNavigation="Once"
+                       AutomationProperties.Name="Ferramentas de marcação">
+                <RadioButton x:Name="FerrSelecionar" Style="{StaticResource BotaoFerramenta}" Tag="Selecionar" Content="↖"
+                             ToolTip="Selecionar e mover (V)" AutomationProperties.Name="Selecionar e mover, tecla V" />
+                <Border Style="{StaticResource Separador}" />
+                <RadioButton x:Name="FerrBorrar" Style="{StaticResource BotaoProtecao}" Tag="Borrar"
+                             ToolTip="Borrar com mosaico (B)" AutomationProperties.Name="Borrar com mosaico, tecla B">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="▦ " /><TextBlock Text="Borrar" /></StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="FerrTarja" Style="{StaticResource BotaoProtecao}" Tag="Tarja" Margin="4,0,2,0"
+                             ToolTip="Tarja preta (X)" AutomationProperties.Name="Tarja preta, tecla X">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="■ " /><TextBlock Text="Tarja" /></StackPanel>
+                </RadioButton>
+                <Border Style="{StaticResource Separador}" />
+                <RadioButton x:Name="FerrSeta" Style="{StaticResource BotaoFerramenta}" Tag="Seta" Content="➜" ToolTip="Seta (S)" AutomationProperties.Name="Seta, tecla S" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Caixa" Content="▭" ToolTip="Caixa (C)" AutomationProperties.Name="Caixa, tecla C" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Elipse" Content="◯" ToolTip="Elipse (E)" AutomationProperties.Name="Elipse, tecla E" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Linha" Content="╱" ToolTip="Linha (L)" AutomationProperties.Name="Linha, tecla L" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Texto" Content="T" FontWeight="SemiBold" ToolTip="Texto (T)" AutomationProperties.Name="Texto, tecla T" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Passo" Content="①" ToolTip="Numeração de passos (N)" AutomationProperties.Name="Numeração de passos, tecla N" />
+                <RadioButton Style="{StaticResource BotaoFerramenta}" Tag="Destaque" Content="▬" ToolTip="Marca-texto (H)" AutomationProperties.Name="Marca-texto, tecla H" />
+                <RadioButton x:Name="FerrRecorte" Style="{StaticResource BotaoFerramenta}" Tag="Recorte" Content="✂" ToolTip="Recortar a imagem (R)" AutomationProperties.Name="Recortar a imagem, tecla R" />
+                <Border Style="{StaticResource Separador}" />
+                <Button x:Name="BotaoDesfazer" Style="{StaticResource BotaoIcone}" Content="↶" Click="AoDesfazer" ToolTip="Desfazer (Ctrl+Z)" AutomationProperties.Name="Desfazer" />
+                <Button x:Name="BotaoRefazer" Style="{StaticResource BotaoIcone}" Content="↷" Click="AoRefazer" ToolTip="Refazer (Ctrl+Y)" AutomationProperties.Name="Refazer" />
+                <Button Style="{StaticResource BotaoIcone}" Content="✕" Click="AoLimpar" ToolTip="Limpar todas as marcações" AutomationProperties.Name="Limpar todas as marcações" />
+                <Border Style="{StaticResource Separador}" />
+                <StackPanel x:Name="PainelCores" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.Name="Cores" />
+                <Button Style="{StaticResource BotaoIcone}" Content="…" Click="AoMaisCores" ToolTip="Mais cores" AutomationProperties.Name="Escolher outra cor" />
+                <Border Style="{StaticResource Separador}" />
+                <ComboBox x:Name="SeletorEspessura" Width="64" VerticalAlignment="Center" ToolTip="Espessura" AutomationProperties.Name="Espessura" />
+                <ComboBox x:Name="SeletorFonte" Width="64" Margin="4,0,0,0" VerticalAlignment="Center" ToolTip="Tamanho do texto" AutomationProperties.Name="Tamanho do texto" />
+                <CheckBox x:Name="OpcaoPreencher" Content="Preencher" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Caixa e elipse com fundo transparente da cor" />
+                <CheckBox x:Name="OpcaoFundo" Content="Fundo no texto" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <Border Style="{StaticResource Separador}" />
+                <Button Style="{StaticResource BotaoIcone}" Content="−" Click="AoDiminuirZoom" ToolTip="Diminuir zoom (Ctrl −)" AutomationProperties.Name="Diminuir zoom" />
+                <TextBlock x:Name="TextoZoom" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" Text="100%" />
+                <Button Style="{StaticResource BotaoIcone}" Content="+" Click="AoAumentarZoom" ToolTip="Aumentar zoom (Ctrl +)" AutomationProperties.Name="Aumentar zoom" />
+                <Button Style="{StaticResource BotaoIcone}" FontSize="12" Content="Ajustar" Click="AoAjustarZoom" ToolTip="Ajustar à janela (Ctrl+0)" AutomationProperties.Name="Ajustar à janela" />
+                <Button Style="{StaticResource BotaoIcone}" FontSize="12" Content="100%" Click="AoZoomReal" ToolTip="Tamanho real (Ctrl+1)" AutomationProperties.Name="Tamanho real" />
+            </WrapPanel>
+        </Border>
+
         <!-- Barra de salvar -->
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Borda}"
                 BorderThickness="0,1,0,0" Padding="12,10">
@@ -73,12 +188,16 @@
             </DockPanel>
         </Border>
 
-        <!-- Imagem -->
+        <!-- Imagem em edição -->
         <ScrollViewer x:Name="Rolagem" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                       Background="{DynamicResource Fundo}" Focusable="False">
-            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="16">
-                <Image x:Name="Previa" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Print capturado" />
-            </Viewbox>
+            <Grid x:Name="Folha" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  AutomationProperties.Name="Print em edição">
+                <Grid.LayoutTransform>
+                    <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1" />
+                </Grid.LayoutTransform>
+                <Canvas x:Name="CamadaTexto" />
+            </Grid>
         </ScrollViewer>
     </DockPanel>
 </Window>
