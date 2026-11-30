@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.IO" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
     <ProjectReference Include="..\Prints.Core\Prints.Core.csproj" />
   </ItemGroup>
 </Project>
