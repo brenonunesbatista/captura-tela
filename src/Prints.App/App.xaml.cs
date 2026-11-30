@@ -1,0 +1,113 @@
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Prints.App.Janelas;
+using Prints.App.Servicos;
+using Prints.Armazenamento;
+using Prints.Captura;
+using Prints.Core.Modulos;
+using Prints.Core.Servicos;
+
+namespace Prints.App;
+
+public partial class App : Application
+{
+    private InstanciaUnica? _instancia;
+    private ServiceProvider? _servicos;
+
+    /// <summary>Verdadeiro quando o app está saindo de fato (fechar a janela não deve só escondê-la).</summary>
+    public static bool Encerrando { get; private set; }
+
+    internal static void MarcarEncerrando() => Encerrando = true;
+
+    /// <summary>
+    /// Módulos do app. Para acrescentar uma funcionalidade nova (ex.: gravação de tela),
+    /// crie o projeto do módulo, implemente <see cref="IModulo"/> e adicione uma linha aqui.
+    /// </summary>
+    private static IEnumerable<IModulo> CriarModulos() =>
+    [
+        new ModuloCaptura(),
+    ];
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        _instancia = InstanciaUnica.Assumir(() => Dispatcher.BeginInvoke(MostrarJanelaPrincipal));
+        if (_instancia is null)
+        {
+            // Já existe um Prints aberto; ele foi avisado para aparecer.
+            Encerrando = true;
+            Shutdown();
+            return;
+        }
+
+        var caminhos = new CaminhosApp();
+        var log = new LogArquivo(caminhos);
+        log.Info($"Iniciando Prints {typeof(App).Assembly.GetName().Version}.");
+        RegistrarTratamentoDeErros(log);
+
+        var registro = new RegistroModulos();
+        var colecao = new ServiceCollection()
+            .AddSingleton(caminhos)
+            .AddSingleton<ILog>(log)
+            .AddSingleton<ISettingsService, ServicoConfiguracoes>()
+            .AddSingleton<IMensagens, Mensagens>()
+            .AddSingleton(registro)
+            .AddSingleton<ServicoTema>()
+            .AddSingleton<ServicoInicioComWindows>()
+            .AddSingleton<ControladorApp>()
+            .AddSingleton<ServicoBandeja>()
+            .AddSingleton<ITrayService>(s => s.GetRequiredService<ServicoBandeja>())
+            .AddTransient<JanelaPrincipal>()
+            .AddTransient<JanelaConfiguracoes>();
+
+        var modulos = CriarModulos().ToList();
+        foreach (var modulo in modulos)
+        {
+            registro.Adicionar(modulo);
+            modulo.RegistrarServicos(colecao);
+        }
+
+        _servicos = colecao.BuildServiceProvider();
+        foreach (var modulo in modulos) modulo.Inicializar(_servicos);
+
+        _servicos.GetRequiredService<ServicoTema>().Aplicar();
+        _servicos.GetRequiredService<ServicoBandeja>();
+
+        var configuracoes = _servicos.GetRequiredService<ISettingsService>().Atual;
+        var pelaInicializacaoDoWindows = e.Args.Contains(ServicoInicioComWindows.ArgumentoBandeja, StringComparer.OrdinalIgnoreCase);
+        if (!(pelaInicializacaoDoWindows && configuracoes.IniciarMinimizado))
+            MostrarJanelaPrincipal();
+    }
+
+    private void MostrarJanelaPrincipal() => _servicos?.GetRequiredService<ControladorApp>().MostrarJanelaPrincipal();
+
+    private void RegistrarTratamentoDeErros(ILog log)
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            log.Erro("Erro não tratado na interface.", args.Exception);
+            MessageBox.Show(
+                "Aconteceu um erro inesperado. O Prints continua aberto.\n\n" +
+                "Se o problema se repetir, envie o arquivo de log da pasta %LOCALAPPDATA%\\Prints\\logs para quem cuida do app.",
+                "Prints", MessageBoxButton.OK, MessageBoxImage.Warning);
+            args.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            log.Erro("Erro fatal.", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            log.Erro("Erro em tarefa em segundo plano.", args.Exception);
+            args.SetObserved();
+        };
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        Encerrando = true;
+        _servicos?.Dispose();
+        _instancia?.Dispose();
+        base.OnExit(e);
+    }
+}

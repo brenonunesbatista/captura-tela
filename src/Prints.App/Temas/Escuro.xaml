@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Fundo" Color="#202020" />
+    <SolidColorBrush x:Key="FundoCartao" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="FundoCartaoHover" Color="#323A44" />
+    <SolidColorBrush x:Key="FundoCartaoPressionado" Color="#28313B" />
+    <SolidColorBrush x:Key="Texto" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextoSecundario" Color="#C5C5C5" />
+    <SolidColorBrush x:Key="Borda" Color="#454545" />
+    <SolidColorBrush x:Key="Destaque" Color="#60CDFF" />
+    <SolidColorBrush x:Key="TextoSobreDestaque" Color="#000000" />
+    <SolidColorBrush x:Key="Foco" Color="#FFFFFF" />
+</ResourceDictionary>

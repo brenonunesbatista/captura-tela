@@ -1,0 +1,57 @@
+<Window x:Class="Prints.App.Janelas.JanelaPrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Prints" Width="420" SizeToContent="Height" MinWidth="360"
+        ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Style="{StaticResource JanelaPadrao}"
+        Icon="/Prints;component/Recursos/prints.ico">
+    <StackPanel Margin="16">
+        <TextBlock Text="O que você quer capturar?" Style="{StaticResource Titulo}" />
+
+        <ItemsControl x:Name="ListaAcoes" Focusable="False"
+                      AutomationProperties.Name="Ações de captura">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Style="{StaticResource BotaoAcao}" Click="AoClicarAcao" Tag="{Binding}"
+                            AutomationProperties.Name="{Binding NomeAcessivel}"
+                            ToolTip="{Binding Descricao}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Glifo}" FontFamily="{StaticResource FonteIcones}" FontSize="20"
+                                       VerticalAlignment="Center" Margin="0,0,14,0" Foreground="{DynamicResource Destaque}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Texto}" FontSize="15" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding Atalho}" Style="{StaticResource TextoSecundario}"
+                                       VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="Pasta atual" Style="{StaticResource TextoSecundario}" Margin="0,10,0,2" />
+        <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" Content="_Trocar..." Margin="6,0,0,0" Click="AoTrocarPasta"
+                    AutomationProperties.Name="Trocar a pasta padrão" />
+            <Button DockPanel.Dock="Right" Content="_Abrir" Margin="6,0,0,0" Click="AoAbrirPasta"
+                    AutomationProperties.Name="Abrir a pasta atual no Explorer" />
+            <TextBlock x:Name="TextoPasta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <TextBlock Text="Últimos prints" Style="{StaticResource TextoSecundario}" Margin="0,14,0,2" />
+        <TextBlock x:Name="TextoUltimos" Text="Nenhum print ainda." Style="{StaticResource TextoSecundario}" FontSize="13" />
+
+        <DockPanel Margin="0,16,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Click="AoAbrirConfiguracoes" AutomationProperties.Name="Configurações">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE713;" FontFamily="{StaticResource FonteIcones}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="_Configurações" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Right" Content="Sair" Click="AoSair" AutomationProperties.Name="Sair do Prints" />
+        </DockPanel>
+    </StackPanel>
+</Window>
