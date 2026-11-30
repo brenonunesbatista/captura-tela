@@ -25,3 +25,12 @@ Para imagem estática, BitBlt da tela virtual com DPI Per-Monitor V2 é instant�
 
 ## 2026-11-30 — Publicação sem compressão
 `dotnet publish` self-contained, arquivo único, ReadyToRun, sem compressão (≈175 MB). Compressão reduziria para algo perto da metade, mas descompacta a cada abertura e deixa a inicialização mais lenta. Revisar na fase F com medições.
+
+## 2026-11-30 — Campo Nome e {rotulo}
+Se o padrão de nome tem `{rotulo}`, o campo Nome do editor começa vazio e o que for digitado vira o rótulo (o resto do padrão continua). Sem `{rotulo}` no padrão, o campo já vem com o nome automático selecionado e o que for digitado substitui o nome inteiro. Embaixo do campo aparece o caminho final. (Interpretação a confirmar com o Breno.)
+
+## 2026-11-30 — Ctrl+C no editor
+Ctrl+C sempre copia a imagem, mesmo com o foco no campo Nome, porque é o fluxo principal. A área de transferência recebe PNG (navegadores, WhatsApp Web, chats) e bitmap (Office, Paint, e-mail).
+
+## 2026-11-30 — Notificação provisória
+Até a fase E, o aviso depois de salvar é o balão da bandeja (vira notificação do Windows e não rouba o foco). Na fase E entra o aviso próprio com Abrir pasta, Copiar e Renomear.
