@@ -12,6 +12,15 @@ public enum QuandoArquivoExiste
 
 public enum TemaApp { Sistema, Claro, Escuro }
 
+/// <summary>Retângulo gravado nas configurações.</summary>
+public sealed class AreaSalva
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Largura { get; set; }
+    public int Altura { get; set; }
+}
+
 /// <summary>Pasta favorita com apelido curto (ex.: "Chamados").</summary>
 public sealed class PastaFavorita
 {
@@ -58,6 +67,9 @@ public sealed class Configuracoes
     public int AtrasoSegundos { get; set; } = 3;
     public bool IncluirCursor { get; set; }
 
+    /// <summary>Última área selecionada (pixels físicos da tela virtual), para "Repetir a última área".</summary>
+    public AreaSalva? UltimaArea { get; set; }
+
     // Histórico
     public bool HistoricoIncluiCopiados { get; set; }
 
@@ -91,6 +103,7 @@ public sealed class Configuracoes
             .ToList();
 
         Atalhos = new Dictionary<string, string>(Atalhos ?? new(), StringComparer.OrdinalIgnoreCase);
+        if (UltimaArea is { Largura: <= 0 } or { Altura: <= 0 }) UltimaArea = null;
     }
 
     private static string NomeDaPasta(string caminho)
