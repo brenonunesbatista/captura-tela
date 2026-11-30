@@ -1,0 +1,27 @@
+# Decisões
+
+Registro curto das decisões relevantes. Só acrescentar; para mudar uma decisão, escreva uma nova entrada que substitui a anterior.
+
+## 2026-11-30 — .NET 10 LTS em vez de .NET 8
+O .NET 8 saiu de suporte em 10/11/2026. O .NET 10 é LTS com suporte até novembro de 2028. Aprovado pelo Breno.
+
+## 2026-11-30 — WPF, não WinUI 3
+App de bandeja, simples, publicado como um único .exe sem MSIX. WPF faz isso sem empacotamento e compila no Linux com `EnableWindowsTargeting`. WinUI 3 não traz ganho que compense.
+
+## 2026-11-30 — Estrutura em módulos
+Projetos: `Prints.Core` e `Prints.Armazenamento` (net10.0, sem interface, testáveis em qualquer SO), `Prints.Captura` e `Prints.Editor` (WPF), `Prints.App` (exe) e `Prints.Testes` (xUnit). Cada funcionalidade é um `IModulo` registrado em `App.CriarModulos()`; a janela principal e a bandeja são montadas a partir das ações dos módulos. A gravação de tela futura será `Prints.Gravacao`, sem depender de `Prints.Captura`.
+
+## 2026-11-30 — Dependências
+Só pacotes da Microsoft com licença MIT (`Microsoft.Extensions.DependencyInjection`) e xUnit (Apache 2.0) nos testes. Bandeja com o `NotifyIcon` do WinForms (parte do .NET, MIT). Sem SkiaSharp: mosaico e tarja serão C# puro sobre o buffer de pixels.
+
+## 2026-11-30 — Configurações em JSON
+`%LOCALAPPDATA%\Prints\settings.json`, gravado de forma atômica (arquivo temporário + troca). Arquivo corrompido é renomeado para `settings.json.corrompido-<data>` e o app abre com os padrões. Enums gravados como texto. O único uso do registro é a opção "Iniciar com o Windows" (chave `Run` do usuário atual).
+
+## 2026-11-30 — Atalhos padrão
+Ctrl+Shift+1 (área), Ctrl+Shift+2 (janela ativa), Ctrl+Shift+3 (tela inteira), Ctrl+Shift+4 (repetir última área). Evitamos Ctrl+Alt porque no teclado ABNT2 ele equivale ao AltGr (Ctrl+Alt+Q digita "/"), e PrintScreen porque o Windows 11 o usa para a Ferramenta de Captura e muitos notebooks exigem Fn. PrintScreen pode ser escolhido nas configurações.
+
+## 2026-11-30 — Captura por GDI BitBlt
+Para imagem estática, BitBlt da tela virtual com DPI Per-Monitor V2 é instantâneo, não mostra borda amarela e funciona com coordenadas negativas. Windows.Graphics.Capture fica para o módulo de gravação. Janelas protegidas (DRM) saem pretas: detectar e avisar.
+
+## 2026-11-30 — Publicação sem compressão
+`dotnet publish` self-contained, arquivo único, ReadyToRun, sem compressão (≈175 MB). Compressão reduziria para algo perto da metade, mas descompacta a cada abertura e deixa a inicialização mais lenta. Revisar na fase F com medições.
