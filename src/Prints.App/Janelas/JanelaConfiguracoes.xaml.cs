@@ -1,5 +1,8 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
+using Prints.Core.Atalhos;
 using Microsoft.Win32;
 using Prints.App.Servicos;
 using Prints.Armazenamento;
@@ -15,10 +18,16 @@ public partial class JanelaConfiguracoes : Window
     private readonly ServicoInicioComWindows _inicio;
     private readonly IMensagens _mensagens;
     private readonly ILog _log;
+    private readonly RegistroModulos _modulos;
+    private readonly ServicoAtalhos _atalhos;
+    /// <summary>Atalho editado por ação; texto vazio = desligado.</summary>
+    private readonly Dictionary<string, string> _atalhosEditados = new(StringComparer.OrdinalIgnoreCase);
 
     public JanelaConfiguracoes(ISettingsService configuracoes, ServicoInicioComWindows inicio, RegistroModulos modulos,
-                               ServicoTema tema, IMensagens mensagens, ILog log)
+                               ServicoTema tema, ServicoAtalhos atalhos, IMensagens mensagens, ILog log)
     {
+        _modulos = modulos;
+        _atalhos = atalhos;
         _configuracoes = configuracoes;
         _inicio = inicio;
         _mensagens = mensagens;
@@ -34,6 +43,131 @@ public partial class JanelaConfiguracoes : Window
         }
 
         Carregar(configuracoes.Atual);
+        MontarAtalhos(configuracoes.Atual);
+        Closed += (_, _) => _atalhos.Suspenso = false;
+    }
+
+    // ----- Atalhos -----
+
+    private void MontarAtalhos(Configuracoes c)
+    {
+        var efetivos = _modulos.ResolverAtalhos(c.Atalhos);
+        var linha = 0;
+        foreach (var acao in _modulos.TodasAsAcoes())
+        {
+            _atalhosEditados[acao.Id] = efetivos.TryGetValue(acao.Id, out var a) ? a.ToString() : "";
+            GradeAtalhos.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            var rotulo = new TextBlock { Text = acao.Texto, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 8, 4) };
+            var campo = new TextBox
+            {
+                IsReadOnly = true,
+                IsReadOnlyCaretVisible = false,
+                MinHeight = 30,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 4, 0, 4),
+                Tag = acao.Id,
+                Text = Exibir(_atalhosEditados[acao.Id]),
+            };
+            AutomationProperties.SetName(campo, $"Atalho de {acao.Texto}");
+            campo.GotKeyboardFocus += (_, _) => _atalhos.Suspenso = true;
+            campo.LostKeyboardFocus += (_, _) => _atalhos.Suspenso = false;
+            campo.PreviewKeyDown += AoGravarAtalho;
+            campo.PreviewKeyUp += AoGravarAtalhoPrintScreen;
+
+            var padrao = new Button { Content = "Padrão", Margin = new Thickness(6, 4, 0, 4), Tag = acao };
+            AutomationProperties.SetName(padrao, $"Restaurar o atalho padrão de {acao.Texto}");
+            padrao.Click += (_, _) =>
+            {
+                _atalhosEditados[acao.Id] = acao.AtalhoPadrao?.ToString() ?? "";
+                campo.Text = Exibir(_atalhosEditados[acao.Id]);
+            };
+
+            Grid.SetRow(rotulo, linha); Grid.SetRow(campo, linha); Grid.SetRow(padrao, linha);
+            Grid.SetColumn(campo, 1); Grid.SetColumn(padrao, 2);
+            GradeAtalhos.Children.Add(rotulo);
+            GradeAtalhos.Children.Add(campo);
+            GradeAtalhos.Children.Add(padrao);
+            linha++;
+        }
+    }
+
+    private static string Exibir(string atalho) =>
+        Atalho.TentarLer(atalho, out var a) ? a.ParaExibicao() : "(desligado)";
+
+    private void AoGravarAtalho(object sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox { Tag: string acaoId } campo) return;
+        var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
+
+        // Tab continua navegando entre os campos.
+        if (tecla == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift) return;
+        e.Handled = true;
+
+        if (tecla is Key.Back or Key.Delete && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            _atalhosEditados[acaoId] = "";
+            campo.Text = Exibir("");
+            return;
+        }
+        if (tecla is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift
+            or Key.LWin or Key.RWin or Key.ImeProcessed or Key.DeadCharProcessed or Key.None) return;
+
+        Registrar(campo, acaoId, tecla);
+    }
+
+    // O Windows só entrega a tecla PrtSc no KeyUp.
+    private void AoGravarAtalhoPrintScreen(object sender, KeyEventArgs e)
+    {
+        if (sender is TextBox { Tag: string acaoId } campo && (e.Key == Key.Snapshot || e.SystemKey == Key.Snapshot))
+        {
+            e.Handled = true;
+            Registrar(campo, acaoId, Key.Snapshot);
+        }
+    }
+
+    private void Registrar(TextBox campo, string acaoId, Key tecla)
+    {
+        var mods = Modificadores.Nenhum;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) mods |= Modificadores.Ctrl;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) mods |= Modificadores.Alt;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) mods |= Modificadores.Shift;
+        if (Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin)) mods |= Modificadores.Win;
+
+        var atalho = new Atalho(mods, tecla == Key.Snapshot ? "PrintScreen" : tecla.ToString());
+        if (!atalho.EhValido)
+        {
+            campo.Text = "Use Ctrl, Alt, Shift ou Win junto";
+            return;
+        }
+        _atalhosEditados[acaoId] = atalho.ToString();
+        campo.Text = atalho.ParaExibicao();
+    }
+
+    private Dictionary<string, string>? AtalhosParaSalvar()
+    {
+        var efetivos = new Dictionary<string, Atalho>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, texto) in _atalhosEditados)
+            if (Atalho.TentarLer(texto, out var a)) efetivos[id] = a;
+
+        var conflitos = RegistroModulos.Conflitos(efetivos);
+        if (conflitos.Count > 0)
+        {
+            var nomes = _modulos.TodasAsAcoes().ToDictionary(a => a.Id, a => a.Texto, StringComparer.OrdinalIgnoreCase);
+            var (a1, a2, at) = conflitos[0];
+            _mensagens.Erro("Atalhos", $"\"{nomes[a1]}\" e \"{nomes[a2]}\" estão com o mesmo atalho ({at.ParaExibicao()}). Troque um deles.");
+            return null;
+        }
+
+        // Só guarda o que difere do padrão; assim, padrões novos de versões futuras continuam valendo.
+        var resultado = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var acao in _modulos.TodasAsAcoes())
+        {
+            var editado = _atalhosEditados.GetValueOrDefault(acao.Id, "");
+            var padrao = acao.AtalhoPadrao?.ToString() ?? "";
+            if (!string.Equals(editado, padrao, StringComparison.OrdinalIgnoreCase)) resultado[acao.Id] = editado;
+        }
+        return resultado;
     }
 
     private void Carregar(Configuracoes c)
@@ -94,10 +228,21 @@ public partial class JanelaConfiguracoes : Window
         c.AtrasoSegundos = Atraso.SelectedItem is ComboBoxItem { Tag: string s } && int.TryParse(s, out var seg) ? seg : 3;
         c.IncluirCursor = IncluirCursor.IsChecked == true;
 
+        if (AtalhosParaSalvar() is not { } atalhos) return;
+        c.Atalhos = atalhos;
+
         try
         {
             if (c.IniciarComWindows != anterior.IniciarComWindows) _inicio.Aplicar(c.IniciarComWindows);
             _configuracoes.Substituir(c);
+            _atalhos.Suspenso = false;
+            var falhas = _atalhos.RegistrarTodos();
+            if (falhas.Count > 0)
+            {
+                var nomes = _modulos.TodasAsAcoes().ToDictionary(a => a.Id, a => a.Texto, StringComparer.OrdinalIgnoreCase);
+                var lista = string.Join("\n", falhas.Select(f => $"• {f.Atalho.ParaExibicao()} ({nomes.GetValueOrDefault(f.AcaoId, f.AcaoId)})"));
+                _mensagens.Erro("Atalhos", $"Estes atalhos já estão em uso por outro programa e não foram ativados:\n{lista}\n\nEscolha outra combinação.");
+            }
             Close();
         }
         catch (Exception ex) when (ex is ErroDeArmazenamento or InvalidOperationException)

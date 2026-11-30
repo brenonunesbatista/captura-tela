@@ -6,7 +6,7 @@ using Prints.Core.Servicos;
 namespace Prints.App.Servicos;
 
 /// <summary>Tema claro/escuro: segue o Windows ou a escolha feita nas configurações.</summary>
-public sealed class ServicoTema : IDisposable
+public sealed class ServicoTema : IAparencia, IDisposable
 {
     private readonly ISettingsService _configuracoes;
 
@@ -42,6 +42,11 @@ public sealed class ServicoTema : IDisposable
 
     /// <summary>Chamar no SourceInitialized de cada janela nova.</summary>
     public void AplicarNaJanela(Window janela) => Nativo.AplicarBarraDeTitulo(janela, Escuro);
+
+    void IAparencia.AplicarNaJanela(object janela)
+    {
+        if (janela is Window w) AplicarNaJanela(w);
+    }
 
     private void AoMudarPreferencia(object? sender, UserPreferenceChangedEventArgs e)
     {

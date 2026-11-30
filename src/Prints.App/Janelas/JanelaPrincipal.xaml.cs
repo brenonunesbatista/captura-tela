@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Windows;
 using Microsoft.Win32;
 using Prints.App.Servicos;
-using Prints.Armazenamento;
 using Prints.Core.Modulos;
 using Prints.Core.Servicos;
 
@@ -23,10 +22,12 @@ public partial class JanelaPrincipal : Window
     private readonly ISettingsService _configuracoes;
     private readonly ControladorApp _controlador;
     private readonly IMensagens _mensagens;
+    private readonly IFolderService _pastas;
 
     public JanelaPrincipal(RegistroModulos modulos, ISettingsService configuracoes, ControladorApp controlador,
-                           ServicoTema tema, IMensagens mensagens)
+                           ServicoTema tema, IMensagens mensagens, IFolderService pastas)
     {
+        _pastas = pastas;
         _modulos = modulos;
         _configuracoes = configuracoes;
         _controlador = controlador;
@@ -52,12 +53,7 @@ public partial class JanelaPrincipal : Window
         TextoPasta.ToolTip = TextoPasta.Text;
     }
 
-    private string PastaAtual()
-    {
-        var c = _configuracoes.Atual;
-        if (c.LembrarUltimaPasta && !string.IsNullOrWhiteSpace(c.UltimaPasta)) return c.UltimaPasta;
-        return string.IsNullOrWhiteSpace(c.PastaPadrao) ? CaminhosApp.PastaPadraoDosPrints() : c.PastaPadrao;
-    }
+    private string PastaAtual() => _pastas.PastaInicial();
 
     private async void AoClicarAcao(object sender, RoutedEventArgs e)
     {

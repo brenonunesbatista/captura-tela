@@ -5,6 +5,7 @@ using Prints.App.Janelas;
 using Prints.App.Servicos;
 using Prints.Armazenamento;
 using Prints.Captura;
+using Prints.Editor;
 using Prints.Core.Modulos;
 using Prints.Core.Servicos;
 
@@ -55,6 +56,14 @@ public partial class App : Application
             .AddSingleton<IMensagens, Mensagens>()
             .AddSingleton(registro)
             .AddSingleton<ServicoTema>()
+            .AddSingleton<IAparencia>(s => s.GetRequiredService<ServicoTema>())
+            .AddSingleton<IFolderService, ServicoPastas>()
+            .AddSingleton<IFileNamingService, ServicoNomes>()
+            .AddSingleton<ISaveService, ServicoSalvar>()
+            .AddSingleton<IClipboardService, ServicoAreaTransferencia>()
+            .AddSingleton<IEditorService, ServicoEditor>()
+            .AddSingleton<ServicoAtalhos>()
+            .AddSingleton<IHotkeyService>(s => s.GetRequiredService<ServicoAtalhos>())
             .AddSingleton<ServicoInicioComWindows>()
             .AddSingleton<ControladorApp>()
             .AddSingleton<ServicoBandeja>()
@@ -73,12 +82,22 @@ public partial class App : Application
         foreach (var modulo in modulos) modulo.Inicializar(_servicos);
 
         _servicos.GetRequiredService<ServicoTema>().Aplicar();
-        _servicos.GetRequiredService<ServicoBandeja>();
+        var bandeja = _servicos.GetRequiredService<ServicoBandeja>();
+        AvisarAtalhosEmConflito(_servicos.GetRequiredService<ServicoAtalhos>().RegistrarTodos(), registro, bandeja);
 
         var configuracoes = _servicos.GetRequiredService<ISettingsService>().Atual;
         var pelaInicializacaoDoWindows = e.Args.Contains(ServicoInicioComWindows.ArgumentoBandeja, StringComparer.OrdinalIgnoreCase);
         if (!(pelaInicializacaoDoWindows && configuracoes.IniciarMinimizado))
             MostrarJanelaPrincipal();
+    }
+
+    private static void AvisarAtalhosEmConflito(IReadOnlyList<(string AcaoId, Prints.Core.Atalhos.Atalho Atalho)> falhas,
+                                                RegistroModulos registro, ITrayService bandeja)
+    {
+        if (falhas.Count == 0) return;
+        var nomes = registro.TodasAsAcoes().ToDictionary(a => a.Id, a => a.Texto, StringComparer.OrdinalIgnoreCase);
+        var lista = string.Join(", ", falhas.Select(f => $"{f.Atalho.ParaExibicao()} ({nomes.GetValueOrDefault(f.AcaoId, f.AcaoId)})"));
+        bandeja.Notificar("Atalho em uso por outro programa", $"{lista}. Troque em Configurações > Atalhos.");
     }
 
     private void MostrarJanelaPrincipal() => _servicos?.GetRequiredService<ControladorApp>().MostrarJanelaPrincipal();

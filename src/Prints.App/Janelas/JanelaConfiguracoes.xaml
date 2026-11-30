@@ -88,6 +88,23 @@
                     <CheckBox x:Name="IncluirCursor" Content="Incluir o cursor do mouse no print" Margin="0,12,0,4" />
                 </StackPanel>
             </TabItem>
+            <TabItem Header="_Atalhos">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
+                                   Text="Clique no campo e pressione a combinação desejada. Backspace ou Delete desliga o atalho." />
+                        <Grid x:Name="GradeAtalhos">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,12,0,0"
+                                   Text="Para usar a tecla PrtSc, desligue no Windows: Configurações &gt; Acessibilidade &gt; Teclado &gt; &quot;Usar a tecla Print Screen para abrir a captura de tela&quot;." />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

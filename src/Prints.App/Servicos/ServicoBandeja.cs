@@ -72,6 +72,12 @@ public sealed class ServicoBandeja : ITrayService, IDisposable
         antigo?.Dispose();
     }
 
+    public void Notificar(string titulo, string texto)
+    {
+        // Balão da bandeja: vira notificação do Windows 10/11 e não rouba o foco.
+        _icone.ShowBalloonTip(4000, titulo, texto, Forms.ToolTipIcon.None);
+    }
+
     private static System.Drawing.Icon CarregarIcone()
     {
         var recurso = Application.GetResourceStream(new Uri("pack://application:,,,/Recursos/prints.ico"))
