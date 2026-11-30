@@ -2,16 +2,16 @@
 
 Ferramenta de captura de tela para Windows: tira print de qualquer área, janela ou tela, marca, dá nome e salva na pasta certa em poucos segundos. Uso interno, sem rede, sem telemetria.
 
-> Em construção. Pronto até agora: fases **A** (bandeja, janela principal, configurações, instância única, CI) e **B** (tela inteira e janela ativa, atalhos globais, nomes e pastas, salvar e copiar). O guia completo de uso e o roteiro de teste manual entram na fase F.
+> Em construção. Pronto até agora: fases **A** (bandeja, janela principal, configurações, instância única, CI) , **B** (tela inteira e janela ativa, atalhos globais, nomes e pastas, salvar e copiar) e **C** (seleção de área em vários monitores, captura com atraso, repetir área). O guia completo de uso e o roteiro de teste manual entram na fase F.
 
 ## Atalhos padrão
 
 | Atalho | Ação |
 |---|---|
-| Ctrl+Shift+1 | Capturar área (fase C) |
+| Ctrl+Shift+1 | Capturar área (arraste; clique numa janela para pegá-la inteira) |
 | Ctrl+Shift+2 | Capturar a janela ativa |
 | Ctrl+Shift+3 | Capturar a tela inteira (monitor onde está o mouse) |
-| Ctrl+Shift+4 | Repetir a última área (fase C) |
+| Ctrl+Shift+4 | Repetir a última área |
 
 Troque em Configurações > Atalhos. No editor: Enter ou Ctrl+S salva, Ctrl+Shift+S salva e copia, Ctrl+C copia a imagem, Alt+1..9 escolhe uma pasta favorita, Esc descarta.
 

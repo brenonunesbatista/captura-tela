@@ -34,3 +34,9 @@ Ctrl+C sempre copia a imagem, mesmo com o foco no campo Nome, porque é o fluxo 
 
 ## 2026-11-30 — Notificação provisória
 Até a fase E, o aviso depois de salvar é o balão da bandeja (vira notificação do Windows e não rouba o foco). Na fase E entra o aviso próprio com Abrir pasta, Copiar e Renomear.
+
+## 2026-11-30 — Overlay de seleção
+Uma janela sem borda por monitor, posicionada com `SetWindowPos` em pixels físicos, mostrando a fatia da tela congelada em 1:1. O estado da seleção fica em pixels físicos globais (lidos com `GetCursorPos`), então a área atravessa monitores com escalas diferentes. Soltar o botão já confirma (meta de 3 interações: atalho, selecionar, Enter no editor); para ajuste fino, as setas movem o cursor 1 px antes ou durante o arrasto. Shift faz a seleção quadrada. Clique sem arrastar (ou Enter/Espaço) pega a janela inteira sob o mouse. Esc ou clique direito cancela. O recorte sai da imagem congelada, então nada do overlay entra no print.
+
+## 2026-11-30 — Captura com atraso
+Contagem regressiva num quadradinho no canto que não pega o foco (menus e dicas continuam abertos) e some antes da captura; depois a tela é congelada e o overlay abre normalmente. "Repetir a última área" captura direto, sem overlay, e a área fica em `settings.json`.
