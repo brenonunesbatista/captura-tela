@@ -49,3 +49,11 @@ Paleta favorita (vermelho, amarelo, verde, azul, preto, branco, laranja) e até 
 
 ## 2026-11-30 — Histórico e aviso pós-salvar (substitui a "Notificação provisória")
 O histórico é um índice em `historico.json` (até 300 itens) com miniaturas PNG próprias; os arquivos ficam nas pastas do usuário e nunca são apagados por "Limpar histórico". Prints só copiados entram no histórico apenas se a opção estiver ligada, e o app guarda a imagem FINAL (já com borrões) em `%LOCALAPPDATA%\Prints\copiados`. Excluir manda para a Lixeira (`Microsoft.VisualBasic.FileIO`, parte do .NET). O aviso depois de salvar é uma janelinha própria no canto (não pega o foco, some em 7 s, fica enquanto o mouse estiver em cima) com Abrir pasta, Copiar e Renomear; o balão da bandeja ficou só para avisos de atalho em conflito. Arrastar do histórico entrega o arquivo real (FileDrop).
+
+## 2026-11-30 — {rotulo} confirmado
+O Breno confirmou a interpretação do campo Nome com `{rotulo}` registrada acima; ela deixa de ser provisória.
+
+## 2026-11-30 — Acabamento (fase F)
+- Alto contraste do Windows: o app troca o tema próprio pelas cores do sistema e volta sozinho quando o alto contraste é desligado.
+- Medições: o log registra o tempo de abertura ("Pronto em ... ms") e a memória 20 s depois, só números do processo. O editor força uma coleta de memória ao fechar, porque a imagem original de tela inteira pode ter dezenas de MB.
+- README completo com instalação, uso, dados do app, desinstalação, roteiro de teste manual e como criar um módulo.
