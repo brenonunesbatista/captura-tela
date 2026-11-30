@@ -22,7 +22,42 @@ public static class ConversorImagem
         BitmapSource fonte = origem.Format == PixelFormats.Bgra32 ? origem : new FormatConvertedBitmap(origem, PixelFormats.Bgra32, null, 0);
         var imagem = new ImagemBgra(fonte.PixelWidth, fonte.PixelHeight);
         fonte.CopyPixels(imagem.Pixels, imagem.Stride, 0);
+        // Imagens com transparência ficam sobre branco: o print final é sempre opaco.
+        var px = imagem.Pixels;
+        for (var i = 0; i < px.Length; i += 4)
+        {
+            var a = px[i + 3];
+            if (a == 255) continue;
+            px[i] = (byte)((px[i] * a + 255 * (255 - a)) / 255);
+            px[i + 1] = (byte)((px[i + 1] * a + 255 * (255 - a)) / 255);
+            px[i + 2] = (byte)((px[i + 2] * a + 255 * (255 - a)) / 255);
+            px[i + 3] = 255;
+        }
         return imagem;
+    }
+
+    /// <summary>Miniatura em PNG (lado maior = <paramref name="ladoMaximo"/>), para o histórico.</summary>
+    public static byte[] MiniaturaPng(ImagemBgra imagem, int ladoMaximo = 240)
+    {
+        var escala = Math.Min(1.0, (double)ladoMaximo / Math.Max(imagem.Largura, imagem.Altura));
+        BitmapSource fonte = SemAlfa(imagem);
+        if (escala < 1)
+        {
+            var reduzida = new TransformedBitmap(fonte, new ScaleTransform(escala, escala));
+            reduzida.Freeze();
+            fonte = reduzida;
+        }
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(fonte));
+        return Codificar(encoder);
+    }
+
+    /// <summary>Lê um arquivo de imagem (PNG, JPG, BMP, GIF, TIFF) sem deixar o arquivo travado.</summary>
+    public static ImagemBgra LerArquivo(string caminho)
+    {
+        using var fluxo = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var decoder = BitmapDecoder.Create(fluxo, BitmapCreateOptions.PreservePixelFormat | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
+        return DeBitmap(decoder.Frames[0]);
     }
 
     public static byte[] CodificarPng(ImagemBgra imagem)

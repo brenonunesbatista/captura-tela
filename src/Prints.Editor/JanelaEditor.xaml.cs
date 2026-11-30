@@ -29,7 +29,8 @@ public partial class JanelaEditor : Window
     private readonly IFileNamingService _nomes;
     private readonly ISaveService _salvar;
     private readonly IClipboardService _areaTransferencia;
-    private readonly ITrayService _bandeja;
+    private readonly INotificacaoService _avisos;
+    private readonly IHistoryService _historico;
     private readonly IMensagens _mensagens;
     private readonly ILog _log;
 
@@ -52,7 +53,7 @@ public partial class JanelaEditor : Window
     private Point _offsetPan;
 
     public JanelaEditor(ResultadoCaptura captura, ISettingsService configuracoes, IFolderService pastas, IFileNamingService nomes,
-                        ISaveService salvar, IClipboardService areaTransferencia, ITrayService bandeja, IMensagens mensagens,
+                        ISaveService salvar, IClipboardService areaTransferencia, INotificacaoService avisos, IHistoryService historico, IMensagens mensagens,
                         ILog log, IAparencia aparencia)
     {
         _captura = captura;
@@ -61,7 +62,8 @@ public partial class JanelaEditor : Window
         _nomes = nomes;
         _salvar = salvar;
         _areaTransferencia = areaTransferencia;
-        _bandeja = bandeja;
+        _avisos = avisos;
+        _historico = historico;
         _mensagens = mensagens;
         _log = log;
         InitializeComponent();
@@ -294,6 +296,7 @@ public partial class JanelaEditor : Window
         try
         {
             var imagem = ImagemFinal();
+            var miniatura = ConversorImagem.MiniaturaPng(imagem);
             var jpg = Extensao == ".jpg";
             var qualidade = _configuracoes.Atual.QualidadeJpg;
             var bytes = await Task.Run(() => jpg ? ConversorImagem.CodificarJpg(imagem, qualidade) : ConversorImagem.CodificarPng(imagem));
@@ -311,8 +314,9 @@ public partial class JanelaEditor : Window
 
             _salvo = true;
             _pastas.RegistrarUso(pastaEscolhida);
-            if (copiar) Copiar(silencioso: true);
-            _bandeja.Notificar(copiar ? "Print salvo e copiado" : "Print salvo", resultado.Caminho!);
+            if (copiar) Copiar(silencioso: true, imagem);
+            var item = _historico.RegistrarSalvo(resultado.Caminho!, imagem.Largura, imagem.Altura, miniatura);
+            _avisos.PrintSalvo(item, copiar);
 
             if (_configuracoes.Atual.EnterFechaEditor) Close();
             else MostrarAviso($"Salvo em {resultado.Caminho}", erro: false);
@@ -343,16 +347,19 @@ public partial class JanelaEditor : Window
         };
     }
 
-    private void Copiar(bool silencioso = false)
+    private void Copiar(bool silencioso = false, ImagemBgra? jaExportada = null)
     {
         if (!silencioso && !ConferirDadosPessoais()) return;
         try
         {
-            _areaTransferencia.CopiarImagem(ImagemFinal());
+            var imagem = jaExportada ?? ImagemFinal();
+            _areaTransferencia.CopiarImagem(imagem);
             if (!silencioso)
             {
-                _bandeja.Notificar("Print copiado", "Cole com Ctrl+V no app que quiser.");
+                _avisos.Informar("Print copiado", "Cole com Ctrl+V no app que quiser.");
                 MostrarAviso("Imagem copiada para a área de transferência.", erro: false);
+                if (_configuracoes.Atual.HistoricoIncluiCopiados && !_salvo)
+                    _historico.RegistrarCopiado(ConversorImagem.CodificarPng(imagem), imagem.Largura, imagem.Altura, ConversorImagem.MiniaturaPng(imagem));
             }
         }
         catch (InvalidOperationException ex)

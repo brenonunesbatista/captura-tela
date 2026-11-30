@@ -41,3 +41,29 @@ public interface IAparencia
     /// <param name="janela">Uma <c>System.Windows.Window</c>.</param>
     void AplicarNaJanela(object janela);
 }
+
+/// <summary>Aviso discreto depois de salvar, com ações rápidas. Não rouba o foco.</summary>
+public interface INotificacaoService
+{
+    /// <summary>"Print salvo" com Abrir pasta, Copiar e Renomear.</summary>
+    void PrintSalvo(ItemHistorico item, bool copiado);
+
+    /// <summary>Aviso simples (ex.: "Print copiado").</summary>
+    void Informar(string titulo, string texto);
+}
+
+/// <summary>Ações sobre arquivos de print compartilhadas pelas janelas (histórico, aviso, janela principal).</summary>
+public interface IAcoesArquivo
+{
+    /// <summary>Abre o Explorer com o arquivo selecionado.</summary>
+    void MostrarNoExplorer(string caminho);
+
+    /// <summary>Abre um arquivo de imagem no editor, como imagem nova.</summary>
+    void AbrirNoEditor(string caminho);
+
+    /// <summary>Copia a imagem de um arquivo para a área de transferência.</summary>
+    void CopiarArquivo(string caminho);
+
+    /// <summary>Pede um novo nome e renomeia o item do histórico. Devolve falso se cancelado ou com erro (já avisado).</summary>
+    bool Renomear(ItemHistorico item, object? janelaDona = null);
+}
