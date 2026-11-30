@@ -30,29 +30,22 @@ public sealed class ModuloCaptura : IModulo
 
     public void Inicializar(IServiceProvider servicos)
     {
-        var mensagens = servicos.GetRequiredService<IMensagens>();
         var fluxo = servicos.GetRequiredService<FluxoCaptura>();
-        // Área, atraso e repetir chegam na fase C, junto com o overlay de seleção.
-        Task EmBreve(string oque)
-        {
-            mensagens.Informar("Prints", $"\"{oque}\" ainda está em construção.");
-            return Task.CompletedTask;
-        }
 
         static Atalho Ctrl_Shift(string tecla) => new(Modificadores.Ctrl | Modificadores.Shift, tecla);
 
         _acoes =
         [
             new AcaoModulo { Id = AcaoArea, Texto = "Capturar área", Descricao = "Selecione com o mouse a parte da tela que quer capturar.",
-                Glifo = "", AtalhoPadrao = Ctrl_Shift("D1"), Executar = () => EmBreve("Capturar área") },
+                Glifo = "", AtalhoPadrao = Ctrl_Shift("D1"), Executar = fluxo.AreaAsync },
             new AcaoModulo { Id = AcaoJanela, Texto = "Capturar janela", Descricao = "Captura a janela ativa.",
                 Glifo = "", AtalhoPadrao = Ctrl_Shift("D2"), Executar = fluxo.JanelaAtivaAsync },
             new AcaoModulo { Id = AcaoTela, Texto = "Tela inteira", Descricao = "Captura o monitor onde está o mouse.",
                 Glifo = "", AtalhoPadrao = Ctrl_Shift("D3"), Executar = fluxo.TelaInteiraAsync },
             new AcaoModulo { Id = AcaoAtraso, Texto = "Capturar com atraso", Descricao = "Espera alguns segundos antes de capturar, para pegar menus e dicas que somem.",
-                Glifo = "", Executar = () => EmBreve("Capturar com atraso") },
+                Glifo = "", Executar = fluxo.ComAtrasoAsync },
             new AcaoModulo { Id = AcaoRepetir, Texto = "Repetir a última área", Descricao = "Captura de novo a mesma área da última vez.",
-                Glifo = "", AtalhoPadrao = Ctrl_Shift("D4"), MostrarNaJanela = false, Executar = () => EmBreve("Repetir a última área") },
+                Glifo = "", AtalhoPadrao = Ctrl_Shift("D4"), MostrarNaJanela = false, Executar = fluxo.RepetirAreaAsync },
         ];
     }
 }

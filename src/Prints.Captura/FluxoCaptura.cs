@@ -1,5 +1,6 @@
 using System.Windows;
 using Prints.Core.Captura;
+using Prints.Core.Configuracao;
 using Prints.Core.Imagem;
 using Prints.Core.Servicos;
 
@@ -51,18 +52,86 @@ public sealed class FluxoCaptura(ICaptureService captura, IEditorService editor,
         }
     }
 
+    private bool _selecionando;
+
+    /// <summary>Atalho → overlay sobre a tela congelada → editor.</summary>
+    public Task AreaAsync() => AreaAsync(atrasoSegundos: 0);
+
+    /// <summary>Espera alguns segundos (para abrir menus e dicas), congela a tela e abre o overlay.</summary>
+    public Task ComAtrasoAsync() => AreaAsync(configuracoes.Atual.AtrasoSegundos);
+
+    /// <summary>Captura de novo a última área, sem overlay. Sem área anterior, abre o overlay.</summary>
+    public async Task RepetirAreaAsync()
+    {
+        if (configuracoes.Atual.UltimaArea is not { } ultima)
+        {
+            await AreaAsync();
+            return;
+        }
+        var area = new Retangulo(ultima.X, ultima.Y, ultima.Largura, ultima.Altura).Intersecao(captura.TelaVirtual());
+        if (area.Vazio)
+        {
+            // A área anterior era de um monitor que não está mais conectado.
+            await AreaAsync();
+            return;
+        }
+
+        var restaurar = OcultarJanelasDoApp();
+        try
+        {
+            if (restaurar is not null) await Task.Delay(EsperaAposOcultar);
+            var imagem = captura.CapturarRegiao(area, configuracoes.Atual.IncluirCursor);
+            restaurar = null;
+            Entregar(new ResultadoCaptura(imagem, area, DateTime.Now, Monitor: MonitorDe(area)));
+        }
+        finally
+        {
+            restaurar?.Invoke();
+        }
+    }
+
+    private async Task AreaAsync(int atrasoSegundos)
+    {
+        if (_selecionando) return; // atalho apertado de novo com o overlay aberto
+        _selecionando = true;
+        var restaurar = OcultarJanelasDoApp();
+        try
+        {
+            if (restaurar is not null) await Task.Delay(EsperaAposOcultar);
+            if (atrasoSegundos > 0) await JanelaContagem.ContarAsync(atrasoSegundos, captura.MonitorSobOMouse().AreaDeTrabalho);
+
+            // Congela a tela inteira antes de mostrar o overlay: menus e dicas abertos ficam no print.
+            var virtualArea = captura.TelaVirtual();
+            var momento = DateTime.Now;
+            var congelada = captura.CapturarRegiao(virtualArea, configuracoes.Atual.IncluirCursor);
+            var sessao = new SessaoSelecao(congelada, virtualArea, captura.Monitores(), captura.JanelasVisiveis());
+            sessao.Abrir();
+            var escolha = await sessao.Resultado;
+            if (escolha is null)
+            {
+                log.Info("Seleção de área cancelada.");
+                return;
+            }
+
+            var imagem = congelada.Recortar(escolha.Area.Deslocar(-virtualArea.X, -virtualArea.Y));
+            configuracoes.Atualizar(c => c.UltimaArea = new AreaSalva { X = escolha.Area.X, Y = escolha.Area.Y, Largura = escolha.Area.Largura, Altura = escolha.Area.Altura });
+            restaurar = null;
+            Entregar(new ResultadoCaptura(imagem, escolha.Area, momento, App: escolha.Janela?.App ?? "", Monitor: MonitorDe(escolha.Area)));
+        }
+        finally
+        {
+            _selecionando = false;
+            restaurar?.Invoke();
+        }
+    }
+
     private void Entregar(ResultadoCaptura resultado)
     {
         log.Info($"Captura {resultado.Imagem.Largura}x{resultado.Imagem.Altura}.");
         editor.Abrir(resultado);
     }
 
-    private int MonitorDe(Retangulo area)
-    {
-        var cx = area.X + area.Largura / 2;
-        var cy = area.Y + area.Altura / 2;
-        return captura.Monitores().FirstOrDefault(m => m.Area.Contem(cx, cy))?.Numero ?? 0;
-    }
+    private int MonitorDe(Retangulo area) => SelecaoArea.MonitorDe(area, captura.Monitores())?.Numero ?? 0;
 
     /// <summary>
     /// Esconde as janelas visíveis do Prints para que não saiam no print.

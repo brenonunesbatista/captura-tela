@@ -118,6 +118,18 @@ internal static partial class NativoCaptura
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool DrawIconEx(IntPtr hdc, int x, int y, IntPtr icone, int largura, int altura, uint passo, IntPtr pincel, uint flags);
 
+    public static readonly IntPtr HWND_TOPMOST = new(-1);
+    public const uint SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040, SWP_NOOWNERZORDER = 0x0200;
+    public const long WS_EX_NOACTIVATE = 0x08000000;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetWindowPos(IntPtr hwnd, IntPtr depoisDe, int x, int y, int largura, int altura, uint flags);
+
+    [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetCursorPos(int x, int y);
+    [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] public static partial IntPtr SetWindowLongPtr(IntPtr hwnd, int indice, IntPtr valor);
+    [LibraryImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetForegroundWindow(IntPtr hwnd);
+
     public static string TextoDaJanela(IntPtr hwnd)
     {
         var tamanho = GetWindowTextLength(hwnd);
