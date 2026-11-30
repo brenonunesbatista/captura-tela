@@ -19,8 +19,47 @@ public sealed class ServicoTema : IAparencia, IDisposable
 
     public bool Escuro { get; private set; }
 
+    private bool _altoContraste;
+
+    private static bool CorEscura(System.Windows.Media.Color c) => (c.R * 299 + c.G * 587 + c.B * 114) / 1000 < 128;
+
+    private static ResourceDictionary DicionarioAltoContraste()
+    {
+        static System.Windows.Media.SolidColorBrush P(System.Windows.Media.Color c)
+        {
+            var b = new System.Windows.Media.SolidColorBrush(c);
+            b.Freeze();
+            return b;
+        }
+
+        return new ResourceDictionary
+        {
+            ["Fundo"] = P(SystemColors.WindowColor),
+            ["FundoCartao"] = P(SystemColors.WindowColor),
+            ["FundoCartaoHover"] = P(SystemColors.HighlightColor),
+            ["FundoCartaoPressionado"] = P(SystemColors.HighlightColor),
+            ["Texto"] = P(SystemColors.WindowTextColor),
+            ["TextoSecundario"] = P(SystemColors.WindowTextColor),
+            ["Borda"] = P(SystemColors.WindowTextColor),
+            ["Destaque"] = P(SystemColors.HighlightColor),
+            ["TextoSobreDestaque"] = P(SystemColors.HighlightTextColor),
+            ["Foco"] = P(SystemColors.WindowTextColor),
+        };
+    }
+
     public void Aplicar()
     {
+        var dicionarios = Application.Current.Resources.MergedDictionaries;
+        if (SystemParameters.HighContrast)
+        {
+            // Alto contraste do Windows: usa as cores do sistema em vez do tema próprio.
+            Escuro = CorEscura(SystemColors.WindowColor);
+            dicionarios[0] = DicionarioAltoContraste();
+            _altoContraste = true;
+            foreach (Window janela in Application.Current.Windows) Nativo.AplicarBarraDeTitulo(janela, Escuro);
+            return;
+        }
+
         var escuro = _configuracoes.Atual.Tema switch
         {
             TemaApp.Claro => false,
@@ -28,9 +67,9 @@ public sealed class ServicoTema : IAparencia, IDisposable
             _ => WindowsEstaEscuro(),
         };
 
-        var dicionarios = Application.Current.Resources.MergedDictionaries;
-        if (dicionarios.Count > 0 && escuro == Escuro && dicionarios[0].Source is not null) return;
+        if (!_altoContraste && dicionarios.Count > 0 && escuro == Escuro && dicionarios[0].Source is not null) return;
 
+        _altoContraste = false;
         Escuro = escuro;
         dicionarios[0] = new ResourceDictionary
         {
@@ -50,7 +89,7 @@ public sealed class ServicoTema : IAparencia, IDisposable
 
     private void AoMudarPreferencia(object? sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color)
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.Accessibility)
             Application.Current?.Dispatcher.BeginInvoke(Aplicar);
     }
 
