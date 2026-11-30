@@ -46,3 +46,6 @@ Marcações são registros imutáveis em `Prints.Core` (desfazer/refazer por ins
 
 ## 2026-11-30 — Cores e ícones da barra
 Paleta favorita (vermelho, amarelo, verde, azul, preto, branco, laranja) e até 6 cores recentes escolhidas em "…" (seletor de cores do Windows), gravadas em `settings.json`. Os ícones da barra são símbolos Unicode (Segoe UI Symbol), que existem no Windows 10 e 11 sem depender da fonte de ícones.
+
+## 2026-11-30 — Histórico e aviso pós-salvar (substitui a "Notificação provisória")
+O histórico é um índice em `historico.json` (até 300 itens) com miniaturas PNG próprias; os arquivos ficam nas pastas do usuário e nunca são apagados por "Limpar histórico". Prints só copiados entram no histórico apenas se a opção estiver ligada, e o app guarda a imagem FINAL (já com borrões) em `%LOCALAPPDATA%\Prints\copiados`. Excluir manda para a Lixeira (`Microsoft.VisualBasic.FileIO`, parte do .NET). O aviso depois de salvar é uma janelinha própria no canto (não pega o foco, some em 7 s, fica enquanto o mouse estiver em cima) com Abrir pasta, Copiar e Renomear; o balão da bandeja ficou só para avisos de atalho em conflito. Arrastar do histórico entrega o arquivo real (FileDrop).
