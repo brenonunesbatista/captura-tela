@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arquivos, pastas, configurações, histórico e log. Sem interface gráfica. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Prints.Armazenamento</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Prints.Core\Prints.Core.csproj" />
+    <InternalsVisibleTo Include="Prints.Testes" />
+  </ItemGroup>
+</Project>

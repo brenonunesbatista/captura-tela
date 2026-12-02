@@ -1,0 +1,125 @@
+<Window x:Class="Prints.App.Janelas.JanelaConfiguracoes"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configurações do Prints" Width="560" Height="520" MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        Style="{StaticResource JanelaPadrao}"
+        Icon="/Prints;component/Recursos/prints.ico">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="_Salvar" IsDefault="True" Style="{StaticResource BotaoPrincipal}" MinWidth="96" Click="AoSalvar" />
+            <Button Content="Cancelar" IsCancel="True" MinWidth="96" Margin="8,0,0,0" />
+        </StackPanel>
+
+        <TabControl x:Name="Abas" Background="{DynamicResource FundoCartao}" BorderBrush="{DynamicResource Borda}">
+            <TabItem Header="_Geral">
+                <StackPanel Margin="12">
+                    <CheckBox x:Name="FecharMinimiza" Content="Fechar a janela deixa o Prints na bandeja" />
+                    <CheckBox x:Name="IniciarComWindows" Content="Iniciar com o Windows" />
+                    <CheckBox x:Name="IniciarMinimizado" Content="Ao iniciar, ficar só na bandeja" />
+                    <Label Content="_Tema" Target="{Binding ElementName=Tema}" />
+                    <ComboBox x:Name="Tema" Width="200" HorizontalAlignment="Left">
+                        <ComboBoxItem Content="Seguir o Windows" />
+                        <ComboBoxItem Content="Claro" />
+                        <ComboBoxItem Content="Escuro" />
+                    </ComboBox>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="_Nomes e pastas">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Label Content="_Pasta padrão" Target="{Binding ElementName=PastaPadrao}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Escol_her..." Margin="6,0,0,0" Click="AoEscolherPasta" />
+                            <TextBox x:Name="PastaPadrao" VerticalContentAlignment="Center" MinHeight="30"
+                                     AutomationProperties.Name="Pasta padrão" />
+                        </DockPanel>
+                        <CheckBox x:Name="LembrarUltimaPasta" Content="Lembrar a última pasta usada (em vez de voltar sempre à pasta padrão)" />
+                        <CheckBox x:Name="SubpastaPorData" Content="Criar uma subpasta por data (ex.: 2026-11-30)" />
+
+                        <Label Content="Padrão do _nome do arquivo" Target="{Binding ElementName=PadraoNome}" />
+                        <TextBox x:Name="PadraoNome" MinHeight="30" VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="Padrão do nome do arquivo" />
+                        <TextBlock Style="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Variáveis: {data} {hora} {contador} {rotulo} {app} {monitor}" />
+
+                        <Label Content="_Dígitos do contador" Target="{Binding ElementName=DigitosContador}" />
+                        <ComboBox x:Name="DigitosContador" Width="80" HorizontalAlignment="Left">
+                            <ComboBoxItem Content="1" /><ComboBoxItem Content="2" /><ComboBoxItem Content="3" />
+                            <ComboBoxItem Content="4" /><ComboBoxItem Content="5" /><ComboBoxItem Content="6" />
+                        </ComboBox>
+
+                        <Label Content="Se o arquivo já _existir" Target="{Binding ElementName=QuandoExiste}" />
+                        <ComboBox x:Name="QuandoExiste" Width="280" HorizontalAlignment="Left">
+                            <ComboBoxItem Content="Acrescentar (2), (3)... ao nome" />
+                            <ComboBoxItem Content="Perguntar o que fazer" />
+                        </ComboBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Pastas _favoritas">
+                <DockPanel Margin="12">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,0,0,8"
+                               Text="As favoritas aparecem primeiro no seletor de pasta do editor. As nove primeiras têm atalho: Alt+1 a Alt+9." />
+                    <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                        <Button Content="_Adicionar..." Click="AoAdicionarFavorita" Margin="0,0,0,6" />
+                        <Button Content="A_pelido..." Click="AoApelidoFavorita" Margin="0,0,0,6" />
+                        <Button Content="_Remover" Click="AoRemoverFavorita" Margin="0,0,0,6" />
+                        <Button Content="S_ubir" Click="AoSubirFavorita" Margin="0,0,0,6" />
+                        <Button Content="_Descer" Click="AoDescerFavorita" />
+                    </StackPanel>
+                    <ListBox x:Name="ListaFavoritas" AutomationProperties.Name="Pastas favoritas" />
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Sal_var">
+                <StackPanel Margin="12">
+                    <Label Content="_Formato" Target="{Binding ElementName=Formato}" />
+                    <ComboBox x:Name="Formato" Width="200" HorizontalAlignment="Left">
+                        <ComboBoxItem Content="PNG (sem perda)" />
+                        <ComboBoxItem Content="JPG (arquivo menor)" />
+                    </ComboBox>
+                    <Label Content="_Qualidade do JPG" Target="{Binding ElementName=QualidadeJpg}" />
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" VerticalAlignment="Center"
+                                   Text="{Binding ElementName=QualidadeJpg, Path=Value, StringFormat={}{0:0}}" />
+                        <Slider x:Name="QualidadeJpg" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                SmallChange="5" LargeChange="10" AutomationProperties.Name="Qualidade do JPG" />
+                    </DockPanel>
+                    <CheckBox x:Name="EnterFecha" Content="Enter salva e fecha o editor (desmarcado: continua editando)" Margin="0,12,0,4" />
+                    <CheckBox x:Name="AvisarSemBorrao" Content="Avisar &quot;Revise se há dados pessoais&quot; ao salvar ou copiar sem nenhum borrão" />
+                    <CheckBox x:Name="HistoricoCopiados" Content="Guardar no histórico também os prints só copiados" />
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="_Captura">
+                <StackPanel Margin="12">
+                    <Label Content="_Atraso da captura com atraso" Target="{Binding ElementName=Atraso}" />
+                    <ComboBox x:Name="Atraso" Width="120" HorizontalAlignment="Left">
+                        <ComboBoxItem Content="3 s" Tag="3" /><ComboBoxItem Content="5 s" Tag="5" /><ComboBoxItem Content="10 s" Tag="10" />
+                    </ComboBox>
+                    <CheckBox x:Name="IncluirCursor" Content="Incluir o cursor do mouse no print" Margin="0,12,0,4" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="_Atalhos">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
+                                   Text="Clique no campo e pressione a combinação desejada. Backspace ou Delete desliga o atalho." />
+                        <Grid x:Name="GradeAtalhos">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource TextoSecundario}" Margin="0,12,0,0"
+                                   Text="Para usar a tecla PrtSc, desligue no Windows: Configurações &gt; Acessibilidade &gt; Teclado &gt; &quot;Usar a tecla Print Screen para abrir a captura de tela&quot;." />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

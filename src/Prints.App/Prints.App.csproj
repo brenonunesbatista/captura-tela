@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Só para o NotifyIcon (ícone da bandeja). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Prints.App</RootNamespace>
+    <AssemblyName>Prints</AssemblyName>
+    <ApplicationIcon>Recursos\prints.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WFO0003 vale para apps WinForms; aqui o DPI (PerMonitorV2) é do WPF e fica no manifesto. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <!-- Publicação (dotnet publish): um único .exe, sem precisar instalar o .NET. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Desliga recursos de diagnóstico remoto e reduz memória. -->
+    <EventSourceSupport>false</EventSourceSupport>
+    <TieredPGO>true</TieredPGO>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF e WinForms juntos: evita nomes ambíguos (Application, Button...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Recursos\prints.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Prints.Core\Prints.Core.csproj" />
+    <ProjectReference Include="..\Prints.Armazenamento\Prints.Armazenamento.csproj" />
+    <ProjectReference Include="..\Prints.Captura\Prints.Captura.csproj" />
+    <ProjectReference Include="..\Prints.Editor\Prints.Editor.csproj" />
+  </ItemGroup>
+
+</Project>

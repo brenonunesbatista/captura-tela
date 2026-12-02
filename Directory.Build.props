@@ -1,0 +1,20 @@
+<Project>
+  <!-- Configurações comuns a todos os projetos da solução. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Permite compilar os projetos WPF fora do Windows (ex.: Linux) sem executá-los. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <NeutralLanguage>pt-BR</NeutralLanguage>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <Company>Prints</Company>
+    <Product>Prints</Product>
+    <Version>0.1.0</Version>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <!-- Necessário para chamadas ao Windows com LibraryImport. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>
